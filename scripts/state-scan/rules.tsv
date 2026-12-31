@@ -700,3 +700,5 @@ lazy	net/minecraft/world/level/block/state/BlockBehaviour	drops	benign idempoten
 turn	net/minecraft/world/level/levelgen/structure/structures/JungleTemplePiece	placedMainChest|placedHiddenChest|placedTrap1|placedTrap2	structure piece mutated only during single-chunk postProcess generation
 turn	net/minecraft/world/level/levelgen/structure/structures/SwampHutPiece	spawnedWitch|spawnedCat	structure piece mutated only during single-chunk postProcess generation
 turn	net/minecraft/world/level/portal/PortalShape	numPortalBlocks	per-call PortalShape instance mutated only inside its own getDistanceUntilTop
+locked	weft/skript/compile/Still	ALL|BY_TRIGGER	under a lock of its own each
+main	weft/skript/compile/Still	*	of one trigger, asked before it runs, on the server thread
