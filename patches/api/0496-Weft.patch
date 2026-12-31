@@ -1,0 +1,272 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Buriks420 <akuncobax1a@gmail.com>
+Date: Thu, 31 Dec 2026 11:04:56 +0000
+Subject: [PATCH] Weft
+
+
+diff --git a/src/main/java/co/aikar/timings/TimedEventExecutor.java b/src/main/java/co/aikar/timings/TimedEventExecutor.java
+index 157617933a772451f6c073d97afaf305769b4d40..511478cf5cd6bc0249195416429b3a9287827197 100644
+--- a/src/main/java/co/aikar/timings/TimedEventExecutor.java
++++ b/src/main/java/co/aikar/timings/TimedEventExecutor.java
+@@ -76,7 +76,7 @@ public class TimedEventExecutor implements EventExecutor {
+ 
+     @Override
+     public void execute(@NotNull Listener listener, @NotNull Event event) throws EventException {
+-        if (event.isAsynchronous() || !Timings.timingsEnabled || !Bukkit.isPrimaryThread()) {
++        if (event.isAsynchronous() || !Timings.timingsEnabled || Timings.resting || !Bukkit.isPrimaryThread()) { // Weft - papertimings.rest
+             executor.execute(listener, event);
+             return;
+         }
+diff --git a/src/main/java/co/aikar/timings/TimingHandler.java b/src/main/java/co/aikar/timings/TimingHandler.java
+index 199789d56d22fcb1b77ebd56805cc28aa5a5ab0a..5ecf60ca8c0630ee9b875980a361680c31635559 100644
+--- a/src/main/java/co/aikar/timings/TimingHandler.java
++++ b/src/main/java/co/aikar/timings/TimingHandler.java
+@@ -68,7 +68,7 @@ class TimingHandler implements Timing {
+     }
+ 
+     final void checkEnabled() {
+-        enabled = Timings.timingsEnabled && (!verbose || Timings.verboseEnabled);
++        enabled = Timings.timingsEnabled && !Timings.resting && (!verbose || Timings.verboseEnabled); // Weft - papertimings.rest
+     }
+ 
+     void processTick(boolean violated) {
+diff --git a/src/main/java/co/aikar/timings/Timings.java b/src/main/java/co/aikar/timings/Timings.java
+index e81d0bc309de877ed2b5da6122f55c162e9b5f10..da0d8b7d8022ff91ad6e055aa111c533dddb9cd2 100644
+--- a/src/main/java/co/aikar/timings/Timings.java
++++ b/src/main/java/co/aikar/timings/Timings.java
+@@ -52,6 +52,25 @@ public final class Timings {
+     public static final Timing NULL_HANDLER = new NullTimingHandler();
+     static boolean timingsEnabled = false;
+     static boolean verboseEnabled = false;
++    // Weft start - papertimings.rest
++    /** Timings are enabled, but nothing is measured before somebody asks for them. Only the server sets this. */
++    static boolean resting;
++    private static boolean asked;
++
++    /** What the server does with the timings of its configuration, unless somebody has asked already. */
++    static void rest() {
++        resting = timingsEnabled && !asked;
++    }
++
++    /** Somebody wants timings: they begin with the next tick, as if they had been switched on now. */
++    static boolean wake() {
++        asked = true;
++        if (!resting) return false;
++        resting = false;
++        reset();
++        return true;
++    }
++    // Weft end - papertimings.rest
+     private static int historyInterval = -1;
+     private static int historyLength = -1;
+     private static boolean warnedAboutDeprecationOnEnable;
+@@ -145,6 +164,7 @@ public final class Timings {
+      * @param enabled Should timings be reported
+      */
+     public static void setTimingsEnabled(boolean enabled) {
++        resting = false; // Weft - papertimings.rest
+         timingsEnabled = enabled;
+         warnAboutDeprecationOnEnable();
+         reset();
+@@ -285,6 +305,7 @@ public final class Timings {
+         if (sender == null) {
+             sender = Bukkit.getConsoleSender();
+         }
++        wake(); // Weft - papertimings.rest
+         requestingReport.add(sender);
+     }
+ 
+@@ -295,6 +316,7 @@ public final class Timings {
+      */
+     public static void generateReport(@NotNull TimingsReportListener sender) {
+         Preconditions.checkNotNull(sender);
++        wake(); // Weft - papertimings.rest
+         requestingReport.add(sender);
+     }
+ 
+diff --git a/src/main/java/co/aikar/timings/TimingsCommand.java b/src/main/java/co/aikar/timings/TimingsCommand.java
+index 95d87c9dbf2b237787294dfbe7fed87a36e6dedf..bb4eacff3b8497df776ba97178426b4b2c753ed1 100644
+--- a/src/main/java/co/aikar/timings/TimingsCommand.java
++++ b/src/main/java/co/aikar/timings/TimingsCommand.java
+@@ -79,6 +79,7 @@ public class TimingsCommand extends BukkitCommand {
+             return true;
+         }
+ 
++        if (Timings.wake()) sender.sendMessage(text("Nobody had asked for timings since the start, so they begin now.")); // Weft - papertimings.rest
+         long now = System.currentTimeMillis();
+         if ("verbon".equalsIgnoreCase(arg)) {
+             Timings.setVerboseTimingsEnabled(true);
+diff --git a/src/main/java/co/aikar/timings/UnsafeTimingHandler.java b/src/main/java/co/aikar/timings/UnsafeTimingHandler.java
+index 632c4961515f5052551f841cfa840e60bba7a257..92b03ec4fc2c42a0fb2fd35e28f9393a0e5ae419 100644
+--- a/src/main/java/co/aikar/timings/UnsafeTimingHandler.java
++++ b/src/main/java/co/aikar/timings/UnsafeTimingHandler.java
+@@ -32,22 +32,26 @@ class UnsafeTimingHandler extends TimingHandler {
+         super(id);
+     }
+ 
+-    private static void checkThread() {
++    // Weft start - lane - the server's own code runs on every tick thread. Only the server thread measures: the counters and the stack are not made for more, and the times of several threads are no part of its tick
++    private static boolean checkThread() {
+         if (!Bukkit.isPrimaryThread()) {
++            if (weft.api.TickThreads.isTickThread()) return false;
+             throw new IllegalStateException("Calling Timings from Async Operation");
+         }
++        return true;
+     }
++    // Weft end - lane
+ 
+     @NotNull
+     @Override
+     public Timing startTiming() {
+-        checkThread();
++        if (!checkThread()) return this; // Weft - lane
+         return super.startTiming();
+     }
+ 
+     @Override
+     public void stopTiming() {
+-        checkThread();
++        if (!checkThread()) return; // Weft - lane
+         super.stopTiming();
+     }
+ }
+diff --git a/src/main/java/com/destroystokyo/paper/event/brigadier/AsyncPlayerSendCommandsEvent.java b/src/main/java/com/destroystokyo/paper/event/brigadier/AsyncPlayerSendCommandsEvent.java
+index 9e1b70d438c4341ec944503b5bbe6b1f08bc0478..fa5ccf01913fadcdbdf3a18cc02879a8f53526c3 100644
+--- a/src/main/java/com/destroystokyo/paper/event/brigadier/AsyncPlayerSendCommandsEvent.java
++++ b/src/main/java/com/destroystokyo/paper/event/brigadier/AsyncPlayerSendCommandsEvent.java
+@@ -39,7 +39,7 @@ public class AsyncPlayerSendCommandsEvent<S extends CommandSourceStack> extends
+ 
+     @ApiStatus.Internal
+     public AsyncPlayerSendCommandsEvent(final Player player, final RootCommandNode<S> node, final boolean hasFiredAsync) {
+-        super(player, !Bukkit.isPrimaryThread());
++        super(player, !weft.api.TickThreads.isTickThread()); // Weft - lane
+         this.node = node;
+         this.hasFiredAsync = hasFiredAsync;
+     }
+diff --git a/src/main/java/com/destroystokyo/paper/event/brigadier/AsyncPlayerSendSuggestionsEvent.java b/src/main/java/com/destroystokyo/paper/event/brigadier/AsyncPlayerSendSuggestionsEvent.java
+index faade9d35514687f21a0e8b62fa2e392d4ad238a..c736a870cd17505a0f85af017db9cb84c01aa63c 100644
+--- a/src/main/java/com/destroystokyo/paper/event/brigadier/AsyncPlayerSendSuggestionsEvent.java
++++ b/src/main/java/com/destroystokyo/paper/event/brigadier/AsyncPlayerSendSuggestionsEvent.java
+@@ -25,7 +25,7 @@ public class AsyncPlayerSendSuggestionsEvent extends PlayerEvent implements Canc
+ 
+     @ApiStatus.Internal
+     public AsyncPlayerSendSuggestionsEvent(final Player player, final Suggestions suggestions, final String buffer) {
+-        super(player, !Bukkit.isPrimaryThread());
++        super(player, !weft.api.TickThreads.isTickThread()); // Weft - lane
+         this.suggestions = suggestions;
+         this.buffer = buffer;
+     }
+diff --git a/src/main/java/com/destroystokyo/paper/event/profile/FillProfileEvent.java b/src/main/java/com/destroystokyo/paper/event/profile/FillProfileEvent.java
+index 8625d60eb822f39140152f2f74ec5bfe5ecd0039..09342fa47a9bec0d04b83a8a2e7a8c75b0eb76c0 100644
+--- a/src/main/java/com/destroystokyo/paper/event/profile/FillProfileEvent.java
++++ b/src/main/java/com/destroystokyo/paper/event/profile/FillProfileEvent.java
+@@ -43,7 +43,7 @@ public class FillProfileEvent extends Event {
+ 
+     @ApiStatus.Internal
+     public FillProfileEvent(final PlayerProfile profile) {
+-        super(!org.bukkit.Bukkit.isPrimaryThread());
++        super(!weft.api.TickThreads.isTickThread()); // Weft - lane
+         this.profile = profile;
+     }
+ 
+diff --git a/src/main/java/com/destroystokyo/paper/event/profile/LookupProfileEvent.java b/src/main/java/com/destroystokyo/paper/event/profile/LookupProfileEvent.java
+index 9e8ae0ab13cac9a260c9959eb6bf5b93a3c15018..ca3c25a98d967f52b7b44f769940737137a0777b 100644
+--- a/src/main/java/com/destroystokyo/paper/event/profile/LookupProfileEvent.java
++++ b/src/main/java/com/destroystokyo/paper/event/profile/LookupProfileEvent.java
+@@ -23,7 +23,7 @@ public class LookupProfileEvent extends Event {
+ 
+     @ApiStatus.Internal
+     public LookupProfileEvent(final PlayerProfile profile) {
+-        super(!Bukkit.isPrimaryThread());
++        super(!weft.api.TickThreads.isTickThread()); // Weft - lane
+         this.profile = profile;
+     }
+ 
+diff --git a/src/main/java/com/destroystokyo/paper/event/profile/PreFillProfileEvent.java b/src/main/java/com/destroystokyo/paper/event/profile/PreFillProfileEvent.java
+index 177c23274d6dad709b05706117303b70ae8b4c7b..944baed66dc1c522a7a924e7d4b79984c1a65d65 100644
+--- a/src/main/java/com/destroystokyo/paper/event/profile/PreFillProfileEvent.java
++++ b/src/main/java/com/destroystokyo/paper/event/profile/PreFillProfileEvent.java
+@@ -45,7 +45,7 @@ public class PreFillProfileEvent extends Event {
+ 
+     @ApiStatus.Internal
+     public PreFillProfileEvent(final PlayerProfile profile) {
+-        super(!org.bukkit.Bukkit.isPrimaryThread());
++        super(!weft.api.TickThreads.isTickThread()); // Weft - lane
+         this.profile = profile;
+     }
+ 
+diff --git a/src/main/java/com/destroystokyo/paper/event/profile/PreLookupProfileEvent.java b/src/main/java/com/destroystokyo/paper/event/profile/PreLookupProfileEvent.java
+index 07416cc9e2b8156be2cc92d6d974b881b427fd99..08f83d8d1e519c3e23d47d31d754110619d5a838 100644
+--- a/src/main/java/com/destroystokyo/paper/event/profile/PreLookupProfileEvent.java
++++ b/src/main/java/com/destroystokyo/paper/event/profile/PreLookupProfileEvent.java
+@@ -33,7 +33,7 @@ public class PreLookupProfileEvent extends Event {
+ 
+     @ApiStatus.Internal
+     public PreLookupProfileEvent(final String name) {
+-        super(!Bukkit.isPrimaryThread());
++        super(!weft.api.TickThreads.isTickThread()); // Weft - lane
+         this.name = name;
+     }
+ 
+diff --git a/src/main/java/com/destroystokyo/paper/event/server/ServerExceptionEvent.java b/src/main/java/com/destroystokyo/paper/event/server/ServerExceptionEvent.java
+index 95a5a59e6bd88345177fca0b12008ddd689cb448..827bc0f0594e89416efb0f9d04aec31478e63f62 100644
+--- a/src/main/java/com/destroystokyo/paper/event/server/ServerExceptionEvent.java
++++ b/src/main/java/com/destroystokyo/paper/event/server/ServerExceptionEvent.java
+@@ -19,7 +19,7 @@ public class ServerExceptionEvent extends Event {
+ 
+     @ApiStatus.Internal
+     public ServerExceptionEvent(final ServerException exception) {
+-        super(!Bukkit.isPrimaryThread());
++        super(!weft.api.TickThreads.isTickThread()); // Weft - lane
+         this.exception = exception;
+     }
+ 
+diff --git a/src/main/java/org/bukkit/event/server/ServerEvent.java b/src/main/java/org/bukkit/event/server/ServerEvent.java
+index 05167fb34e4c42edc67af6e6700a2a3cc0f92769..064dc80474aa9c2debcf89b113fbc42a2380d453 100644
+--- a/src/main/java/org/bukkit/event/server/ServerEvent.java
++++ b/src/main/java/org/bukkit/event/server/ServerEvent.java
+@@ -9,7 +9,7 @@ import org.bukkit.event.Event;
+ public abstract class ServerEvent extends Event {
+ 
+     public ServerEvent() {
+-        super(!Bukkit.isPrimaryThread()); // Paper
++        super(!weft.api.TickThreads.isTickThread()); // Paper // Weft - lane
+     }
+ 
+     public ServerEvent(boolean isAsync) {
+diff --git a/src/main/java/weft/api/TickThreads.java b/src/main/java/weft/api/TickThreads.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..2ec098cb7fb95bdb1ff19bcd6c1bb578849d8044
+--- /dev/null
++++ b/src/main/java/weft/api/TickThreads.java
+@@ -0,0 +1,30 @@
++package weft.api;
++
++import java.util.function.BooleanSupplier;
++import org.bukkit.Bukkit;
++import org.jetbrains.annotations.ApiStatus;
++
++/**
++ * What an event asks in its constructor to find out whether it is an asynchronous one: Weft ticks parts of the world on several threads, and an event that one of
++ * them calls is as synchronous as before. {@link Bukkit#isPrimaryThread()} means the one server thread, on which listeners and tasks run.
++ *
++ * <p>1.21.1: aikar's timings ask both. Only the server thread measures, on the others they keep silent.</p>
++ */
++@ApiStatus.Internal
++public final class TickThreads {
++
++    private static BooleanSupplier check = Bukkit::isPrimaryThread;
++
++    private TickThreads() {
++    }
++
++    /** Called once by the server, before any plugin is loaded. */
++    public static void init(final BooleanSupplier check) {
++        TickThreads.check = check;
++    }
++
++    /** Whether the calling thread ticks a part of the world now, as the server thread or as one of its helpers. */
++    public static boolean isTickThread() {
++        return check.getAsBoolean();
++    }
++}
