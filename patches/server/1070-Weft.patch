@@ -159133,10 +159133,10 @@ index 0000000000000000000000000000000000000000..f9b314691e3ee6fcba95b68d4373e49f
 +package weft.worldgen.compile;
 diff --git a/src/main/resources/weft/generation-classes.txt b/src/main/resources/weft/generation-classes.txt
 new file mode 100644
-index 0000000000000000000000000000000000000000..0956ec73841ccb5a234a7fe793b76d4dd1a9cff8
+index 0000000000000000000000000000000000000000..10a33cb8f10fc18e3ef2df2fce8cc07f0ca1141e
 --- /dev/null
 +++ b/src/main/resources/weft/generation-classes.txt
-@@ -0,0 +1,595 @@
+@@ -0,0 +1,594 @@
 +ca.spottedleaf.concurrentutil.map.ConcurrentLong2ReferenceChainedHashTable$ValueIterator
 +ca.spottedleaf.moonrise.common.set.OptimizedSmallEnumSet
 +ca.spottedleaf.moonrise.patches.chunk_system.ChunkSystemConverters
@@ -159360,7 +159360,6 @@ index 0000000000000000000000000000000000000000..0956ec73841ccb5a234a7fe793b76d4d
 +net.minecraft.world.level.block.entity.BlockEntity$ComponentHelper
 +net.minecraft.world.level.block.entity.ChestLidController
 +net.minecraft.world.level.block.entity.LecternBlockEntity$1
-+net.minecraft.world.level.block.entity.LecternBlockEntity$2
 +net.minecraft.world.level.block.entity.LecternBlockEntity$LecternInventory
 +net.minecraft.world.level.block.entity.SculkSensorBlockEntity$VibrationUser
 +net.minecraft.world.level.block.entity.trialspawner.PlayerDetector
@@ -164995,10 +164994,10 @@ index 0000000000000000000000000000000000000000..24ece717ea014e54758d5d9d851b7a13
 +e1e87c8599773a41 - org/skriptlang/skript/lang/util/Cyclical
 diff --git a/src/main/resources/weft/team-known.txt b/src/main/resources/weft/team-known.txt
 new file mode 100644
-index 0000000000000000000000000000000000000000..d46f5d453a4176f3907bc26db32712c191e68e5b
+index 0000000000000000000000000000000000000000..ce866dfb386afb8b8c937468f6d216a20b583e1c
 --- /dev/null
 +++ b/src/main/resources/weft/team-known.txt
-@@ -0,0 +1,437 @@
+@@ -0,0 +1,432 @@
 +# For whom the mobs of the game look, state by state: class, state, and "links" (at those it refers to), "sees" (at everybody it sees), or what it searches for, how far and how high.
 +# Written by -Dweft.team.writeKnown=<file>. What is missing here is learned when it happens for the first time.
 +net.minecraft.server.level.ServerPlayer 0 net.minecraft.world.entity.Entity 2.0 1.0
@@ -165015,7 +165014,7 @@ index 0000000000000000000000000000000000000000..d46f5d453a4176f3907bc26db32712c1
 +net.minecraft.world.entity.animal.Cow 2 net.minecraft.world.entity.animal.Cow 16.0 8.0
 +net.minecraft.world.entity.animal.Dolphin 0 net.minecraft.world.entity.item.ItemEntity 16.0 8.0
 +net.minecraft.world.entity.animal.Dolphin 0 net.minecraft.world.entity.monster.Guardian 16.0 3.0
-+net.minecraft.world.entity.animal.Dolphin 0 net.minecraft.world.entity.vehicle.AbstractBoat 6.0 6.0
++net.minecraft.world.entity.animal.Dolphin 0 net.minecraft.world.entity.vehicle.Boat 6.0 6.0
 +net.minecraft.world.entity.animal.Fox 0 net.minecraft.world.entity.LivingEntity 16.0 6.0
 +net.minecraft.world.entity.animal.Fox 0 net.minecraft.world.entity.item.ItemEntity 16.0 8.0
 +net.minecraft.world.entity.animal.Fox 1 net.minecraft.world.entity.LivingEntity 16.0 6.0
@@ -165198,7 +165197,6 @@ index 0000000000000000000000000000000000000000..d46f5d453a4176f3907bc26db32712c1
 +net.minecraft.world.entity.monster.Evoker 0 net.minecraft.world.entity.item.ItemEntity 16.0 8.0
 +net.minecraft.world.entity.monster.Evoker 0 net.minecraft.world.entity.monster.Evoker 16.0 16.0
 +net.minecraft.world.entity.monster.Evoker 0 net.minecraft.world.entity.monster.Vex 24.0 16.0
-+net.minecraft.world.entity.monster.Evoker 0 net.minecraft.world.entity.monster.creaking.Creaking 16.0 3.0
 +net.minecraft.world.entity.monster.Evoker 0 net.minecraft.world.entity.npc.AbstractVillager 16.0 16.0
 +net.minecraft.world.entity.monster.Evoker 4 net.minecraft.world.entity.Mob 16.0 3.0
 +net.minecraft.world.entity.monster.Evoker 4 net.minecraft.world.entity.animal.IronGolem 16.0 16.0
@@ -165215,7 +165213,6 @@ index 0000000000000000000000000000000000000000..d46f5d453a4176f3907bc26db32712c1
 +net.minecraft.world.entity.monster.Illusioner 0 net.minecraft.world.entity.Mob 16.0 3.0
 +net.minecraft.world.entity.monster.Illusioner 0 net.minecraft.world.entity.animal.IronGolem 24.0 24.0
 +net.minecraft.world.entity.monster.Illusioner 0 net.minecraft.world.entity.item.ItemEntity 24.0 8.0
-+net.minecraft.world.entity.monster.Illusioner 0 net.minecraft.world.entity.monster.creaking.Creaking 16.0 3.0
 +net.minecraft.world.entity.monster.Illusioner 0 net.minecraft.world.entity.npc.AbstractVillager 24.0 24.0
 +net.minecraft.world.entity.monster.MagmaCube 0 net.minecraft.world.entity.animal.IronGolem 16.0 16.0
 +net.minecraft.world.entity.monster.Pillager 0 links
@@ -165224,7 +165221,6 @@ index 0000000000000000000000000000000000000000..d46f5d453a4176f3907bc26db32712c1
 +net.minecraft.world.entity.monster.Pillager 0 net.minecraft.world.entity.item.ItemEntity 40.0 8.0
 +net.minecraft.world.entity.monster.Pillager 0 net.minecraft.world.entity.monster.PatrollingMonster 24.0 16.0
 +net.minecraft.world.entity.monster.Pillager 0 net.minecraft.world.entity.monster.Pillager 40.0 16.0
-+net.minecraft.world.entity.monster.Pillager 0 net.minecraft.world.entity.monster.creaking.Creaking 8.0 3.0
 +net.minecraft.world.entity.monster.Pillager 0 net.minecraft.world.entity.npc.AbstractVillager 40.0 40.0
 +net.minecraft.world.entity.monster.Pillager 4 net.minecraft.world.entity.Mob 16.0 3.0
 +net.minecraft.world.entity.monster.Pillager 4 net.minecraft.world.entity.animal.IronGolem 40.0 40.0
@@ -165306,7 +165302,6 @@ index 0000000000000000000000000000000000000000..d46f5d453a4176f3907bc26db32712c1
 +net.minecraft.world.entity.monster.Vindicator 0 net.minecraft.world.entity.animal.IronGolem 16.0 16.0
 +net.minecraft.world.entity.monster.Vindicator 0 net.minecraft.world.entity.item.ItemEntity 16.0 8.0
 +net.minecraft.world.entity.monster.Vindicator 0 net.minecraft.world.entity.monster.Vindicator 16.0 16.0
-+net.minecraft.world.entity.monster.Vindicator 0 net.minecraft.world.entity.monster.creaking.Creaking 8.0 3.0
 +net.minecraft.world.entity.monster.Vindicator 0 net.minecraft.world.entity.npc.AbstractVillager 16.0 16.0
 +net.minecraft.world.entity.monster.Vindicator 0 sees
 +net.minecraft.world.entity.monster.Vindicator 4 links
@@ -165314,7 +165309,6 @@ index 0000000000000000000000000000000000000000..d46f5d453a4176f3907bc26db32712c1
 +net.minecraft.world.entity.monster.Vindicator 4 net.minecraft.world.entity.animal.IronGolem 16.0 16.0
 +net.minecraft.world.entity.monster.Vindicator 4 net.minecraft.world.entity.item.ItemEntity 16.0 8.0
 +net.minecraft.world.entity.monster.Vindicator 4 net.minecraft.world.entity.monster.Vindicator 16.0 16.0
-+net.minecraft.world.entity.monster.Vindicator 4 net.minecraft.world.entity.monster.creaking.Creaking 8.0 3.0
 +net.minecraft.world.entity.monster.Vindicator 4 net.minecraft.world.entity.npc.AbstractVillager 16.0 16.0
 +net.minecraft.world.entity.monster.Vindicator 16 links
 +net.minecraft.world.entity.monster.Vindicator 16 net.minecraft.world.entity.Mob 8.0 3.0
@@ -185448,6 +185442,122 @@ index 0000000000000000000000000000000000000000..6ecbd1d05e1a35d23c20d4f901e3ebc7
 +        }
 +        cards.update();
 +        assertNull(cards.compare(0));
++    }
++}
+diff --git a/src/test/java/weft/team/KnownClassesTest.java b/src/test/java/weft/team/KnownClassesTest.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..31d0cb5a93fdf399161c6bf89ee1b4488703bd97
+--- /dev/null
++++ b/src/test/java/weft/team/KnownClassesTest.java
+@@ -0,0 +1,110 @@
++package weft.team;
++
++import java.io.IOException;
++import java.io.InputStream;
++import java.nio.charset.StandardCharsets;
++import java.util.ArrayList;
++import java.util.List;
++import net.minecraft.SharedConstants;
++import net.minecraft.server.Bootstrap;
++import net.minecraft.world.entity.Entity;
++import net.minecraft.world.entity.EntityType;
++import org.junit.jupiter.api.BeforeAll;
++import org.junit.jupiter.api.Test;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertNotNull;
++import static org.junit.jupiter.api.Assertions.assertTrue;
++
++/** Every class named in Weft's shipped resource lists has to exist and link on 1.21.1. */
++class KnownClassesTest {
++
++    @BeforeAll
++    static void bootstrap() {
++        SharedConstants.tryDetectVersion();
++        Bootstrap.bootStrap();
++    }
++
++    @Test
++    void teamKnownAndLearnKindsLoadCleanly() throws IOException {
++        final ClassLoader loader = Kind.class.getClassLoader();
++        final List<String> lines = readLines("/weft/team-known.txt");
++        assertTrue(!lines.isEmpty(), "/weft/team-known.txt must not be empty");
++
++        Team.learnKinds();
++        Kind.learnKnown();
++
++        final List<String> missing = new ArrayList<>();
++        for (final String line : lines) {
++            final String[] parts = line.split(" ");
++            try {
++                final Class<?> entityClass = Class.forName(parts[0], false, loader);
++                if (!Entity.class.isAssignableFrom(entityClass)) {
++                    missing.add("not an Entity: " + line);
++                }
++            } catch (final ClassNotFoundException | LinkageError e) {
++                missing.add("entity class missing (" + e + "): " + line);
++            }
++
++            final int state = Integer.parseInt(parts[1]);
++            assertTrue(state >= 0 && state < Kind.STATES, () -> "state out of range: " + line);
++
++            if (parts.length == 3) {
++                assertTrue(parts[2].equals("links") || parts[2].equals("sees"), () -> "unexpected entry: " + line);
++            } else {
++                assertEquals(5, parts.length, () -> "unexpected column count: " + line);
++                Float.parseFloat(parts[3]);
++                Float.parseFloat(parts[4]);
++                final String key = parts[2];
++                if (key.equals("obstacles")) {
++                    // built-in sentinel
++                } else if (key.contains(":")) {
++                    if (EntityType.byString(key).isEmpty()) {
++                        missing.add("unknown EntityType: " + line);
++                    }
++                } else {
++                    try {
++                        Class.forName(key, false, loader);
++                    } catch (final ClassNotFoundException | LinkageError e) {
++                        missing.add("interest class missing (" + e + "): " + line);
++                    }
++                }
++                if (Interests.indexOfKey(key) < 0) {
++                    missing.add("interest not learned: " + line);
++                }
++            }
++        }
++
++        assertEquals(List.of(), missing, "invalid or missing entries in /weft/team-known.txt");
++        assertTrue(Interests.count() > 0, "Team.learnKinds() should populate Interests");
++    }
++
++    @Test
++    void warmupClassListsLoadCleanly() throws IOException {
++        final ClassLoader loader = KnownClassesTest.class.getClassLoader();
++        final List<String> missing = new ArrayList<>();
++        for (final String resource : new String[] {"/weft/generation-classes.txt", "/weft/join-classes.txt"}) {
++            final List<String> lines = readLines(resource);
++            assertTrue(!lines.isEmpty(), resource + " must not be empty");
++            for (final String name : lines) {
++                try {
++                    Class.forName(name, false, loader).getDeclaredConstructors();
++                } catch (final ClassNotFoundException | LinkageError e) {
++                    missing.add(resource + ": " + name + " (" + e + ")");
++                }
++            }
++        }
++        assertEquals(List.of(), missing, "missing or unlinkable classes in warmup lists");
++    }
++
++    private static List<String> readLines(final String resource) throws IOException {
++        try (InputStream in = Kind.class.getResourceAsStream(resource)) {
++            assertNotNull(in, "missing resource: " + resource);
++            return new String(in.readAllBytes(), StandardCharsets.UTF_8)
++                .lines()
++                .map(String::trim)
++                .filter(line -> !line.isEmpty() && !line.startsWith("#"))
++                .toList();
++        }
 +    }
 +}
 diff --git a/src/test/java/weft/team/LeavingTest.java b/src/test/java/weft/team/LeavingTest.java
